@@ -54,10 +54,28 @@ app.get('/api/bundles', async (_req, res) => {
       headers: supplierHeaders()
     });
 
-    const data = await response.json();
+    const responseText = await response.text();
+
+    let data;
+
+    try {
+      data = JSON.parse(responseText);
+    } catch {
+      return res.status(502).json({
+        success: false,
+        message: 'EliteDataGh returned a non-JSON response.',
+        supplierStatus: response.status,
+        supplierResponse: responseText.slice(0, 300)
+      });
+    }
 
     if (!response.ok) {
-      return res.status(response.status).json(data);
+      return res.status(response.status).json({
+        success: false,
+        message: 'Supplier request failed.',
+        supplierStatus: response.status,
+        supplierResponse: data
+      });
     }
 
     const sellingPrices = {
@@ -89,13 +107,13 @@ app.get('/api/bundles', async (_req, res) => {
         )
       }));
 
-    res.json({
+    return res.json({
       success: true,
       bundles
     });
 
   } catch (error) {
-    res.status(500).json({
+    return res.status(500).json({
       success: false,
       message: error.message
     });
