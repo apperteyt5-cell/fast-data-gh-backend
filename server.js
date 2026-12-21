@@ -47,7 +47,6 @@ app.get('/api/supplier/balance', async (_req, res) => {
     });
   }
 });
-
 app.get('/api/bundles', async (_req, res) => {
   try {
     const response = await fetch(`${BASE_URL}/bundles`, {
@@ -56,7 +55,44 @@ app.get('/api/bundles', async (_req, res) => {
     });
 
     const data = await response.json();
-    res.status(response.status).json(data);
+
+    if (!response.ok) {
+      return res.status(response.status).json(data);
+    }
+
+    const sellingPrices = {
+      '1GB': 5.80,
+      '2GB': 11.50,
+      '3GB': 16.50,
+      '4GB': 22.00,
+      '5GB': 27.00,
+      '6GB': 32.00,
+      '8GB': 42.00,
+      '10GB': 53.00,
+      '15GB': 80.00,
+      '20GB': 105.00
+    };
+
+    const bundles = (data.bundles || [])
+      .filter(bundle =>
+        bundle.network === 'MTN' &&
+        Object.hasOwn(sellingPrices, bundle.size)
+      )
+      .map(bundle => ({
+        bundleId: bundle.bundleId,
+        network: bundle.network,
+        size: bundle.size,
+        price: sellingPrices[bundle.size],
+        supplierPrice: bundle.price,
+        profit: Number(
+          (sellingPrices[bundle.size] - bundle.price).toFixed(2)
+        )
+      }));
+
+    res.json({
+      success: true,
+      bundles
+    });
 
   } catch (error) {
     res.status(500).json({
