@@ -12,9 +12,11 @@ const BASE_URL = 'https://elitedatagh.com/api/v1';
 
 function supplierHeaders() {
   const token = process.env.ELITEDATAGH_API_TOKEN;
+
   if (!token) {
     throw new Error('Supplier API token is not configured on the server.');
   }
+
   return {
     Authorization: `Bearer ${token}`,
     'Content-Type': 'application/json'
@@ -22,7 +24,10 @@ function supplierHeaders() {
 }
 
 app.get('/health', (_req, res) => {
-  res.json({ ok: true, service: 'FAST DATA GH backend' });
+  res.json({
+    ok: true,
+    service: 'FAST DATA GH backend'
+  });
 });
 
 app.get('/api/supplier/balance', async (_req, res) => {
@@ -31,10 +36,15 @@ app.get('/api/supplier/balance', async (_req, res) => {
       method: 'GET',
       headers: supplierHeaders()
     });
+
     const data = await response.json();
     res.status(response.status).json(data);
+
   } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
+    res.status(500).json({
+      success: false,
+      message: error.message
+    });
   }
 });
 
@@ -42,22 +52,25 @@ app.get('/api/bundles', async (_req, res) => {
   try {
     const response = await fetch(`${BASE_URL}/bundles`, {
       method: 'GET',
-      headers: supplierHeaders(),
-      
-    
+      headers: supplierHeaders()
     });
+
     const data = await response.json();
     res.status(response.status).json(data);
+
   } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
+    res.status(500).json({
+      success: false,
+      message: error.message
+    });
   }
 });
 
-// Keep purchases disabled until secure payment and order tracking are ready.
+// Purchases remain disabled until payment verification is ready.
 app.post('/api/orders', (_req, res) => {
   res.status(501).json({
     success: false,
-    message: 'Purchases are not enabled yet. Payment verification and order tracking must be configured first.'
+    message: 'Purchases are not enabled yet.'
   });
 });
 
